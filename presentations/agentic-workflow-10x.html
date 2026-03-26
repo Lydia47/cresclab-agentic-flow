@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Workflow 10x 產能加速計畫</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --primary: #5090FF;
+    --primary-light: #7AB3FF;
+    --primary-lighter: #B8D4FF;
+    --secondary: #2A3544;
+    --accent-red: #C0392B;
+    --accent-orange: #E89830;
+    --accent-green: #0E8A3E;
+    --accent-purple: #6B2FBF;
+    --bg: #FFFFFF;
+    --surface: #F2F4F7;
+    --text: #2A3544;
+    --text-secondary: #616D7E;
+    --gray-100: #D8DCE2;
+    --gray-300: #AFB5BE;
+    --gray-500: #616D7E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    background: #1a1a2e;
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  .deck {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Slide backgrounds */
+  .slide--dark {
+    background: linear-gradient(135deg, #1a1a2e 0%, var(--secondary) 100%);
+    color: #fff;
+  }
+  .slide--light {
+    background: linear-gradient(135deg, #1e2a3a 0%, var(--secondary) 100%);
+    color: #fff;
+  }
+  .slide--surface {
+    background: linear-gradient(135deg, #1a2535 0%, #22303f 100%);
+    color: #fff;
+  }
+  .slide--primary {
+    background: linear-gradient(135deg, var(--primary) 0%, #3A6FD8 100%);
+    color: #fff;
+  }
+  .slide--gradient {
+    background: linear-gradient(135deg, var(--secondary) 0%, #1a2740 50%, #0d1b2a 100%);
+    color: #fff;
+  }
+
+  /* Typography */
+  .slide-tag {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+  .slide-title {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+  .slide-subtitle {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.6;
+    opacity: 0.85;
+    max-width: 800px;
+  }
+  .slide-h2 {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 32px;
+  }
+  .slide-h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .slide-body {
+    font-size: 18px;
+    line-height: 1.7;
+    max-width: 900px;
+  }
+  .slide-small {
+    font-size: 14px;
+    opacity: 0.6;
+  }
+
+  /* Accent text */
+  .text-primary { color: var(--primary); }
+  .text-primary-light { color: var(--primary-light); }
+  .text-orange { color: var(--accent-orange); }
+  .text-green { color: var(--accent-green); }
+  .text-purple { color: var(--accent-purple); }
+  .text-red { color: var(--accent-red); }
+
+  /* Highlight pill */
+  .highlight {
+    display: inline-block;
+    background: rgba(80, 144, 255, 0.15);
+    color: var(--primary);
+    padding: 2px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .slide--dark .highlight,
+  .slide--primary .highlight,
+  .slide--gradient .highlight {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    gap: 20px;
+    margin-top: 24px;
+  }
+  .cards--3 { grid-template-columns: repeat(3, 1fr); }
+  .cards--2 { grid-template-columns: repeat(2, 1fr); }
+
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.2s;
+  }
+  .slide--light .card,
+  .slide--surface .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .card-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .card-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.75;
+  }
+
+  /* Table */
+  .table-wrap {
+    margin-top: 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .slide--light .table-wrap,
+  .slide--surface .table-wrap {
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+  }
+  th {
+    background: rgba(80, 144, 255, 0.15);
+    padding: 14px 20px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .slide--dark th { color: var(--primary-light); }
+  .slide--light th,
+  .slide--surface th { color: var(--primary-light); }
+  td {
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .slide--light td,
+  .slide--surface td {
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Timeline */
+  .timeline {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .timeline-item {
+    flex: 1;
+    position: relative;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 24px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid;
+  }
+  .timeline-item:nth-child(1)::before { border-color: var(--primary-light); background: var(--primary); }
+  .timeline-item:nth-child(2)::before { border-color: var(--accent-orange); background: #D4880A; }
+  .timeline-item:nth-child(3)::before { border-color: var(--accent-green); background: #0A6E30; }
+  .timeline-phase {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+  .timeline-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .timeline-date {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+  .timeline-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.8;
+  }
+
+  /* Skills grid */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .skill-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .skill-card .cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--primary-light);
+    margin-bottom: 6px;
+  }
+  .skill-card .label {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .skill-card .desc {
+    font-size: 12px;
+    opacity: 0.6;
+    line-height: 1.5;
+  }
+
+  /* Quote slide */
+  .quote-mark {
+    font-size: 80px;
+    line-height: 1;
+    opacity: 0.2;
+    font-family: Georgia, serif;
+  }
+  .quote-text {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.5;
+    max-width: 800px;
+    margin: 16px 0 24px;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .flow-step {
+    background: rgba(80,144,255,0.12);
+    border: 1px solid rgba(80,144,255,0.25);
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    text-align: center;
+  }
+  .flow-arrow {
+    font-size: 24px;
+    opacity: 0.4;
+  }
+
+  /* Bullet list */
+  .bullets {
+    list-style: none;
+    margin-top: 16px;
+  }
+  .bullets li {
+    font-size: 16px;
+    line-height: 1.7;
+    padding: 6px 0 6px 28px;
+    position: relative;
+  }
+  .bullets li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--primary-light);
+    font-weight: 600;
+  }
+
+  /* Two column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 24px;
+    right: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+  }
+  .nav-counter {
+    background: rgba(0,0,0,0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Overview mode */
+  .deck.overview .slide {
+    opacity: 1;
+    pointer-events: auto;
+    position: relative;
+    width: 280px;
+    height: 158px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transform: scale(1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    padding: 15px 20px;
+    border: 2px solid transparent;
+  }
+  .deck.overview .slide.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(80,144,255,0.3);
+  }
+  .deck.overview .slide:hover {
+    transform: scale(1.05);
+  }
+  .deck.overview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 32px;
+    overflow: auto;
+    align-items: flex-start;
+    align-content: flex-start;
+  }
+  .deck.overview .slide * {
+    font-size: 6px !important;
+    line-height: 1.3 !important;
+  }
+  .deck.overview .slide .slide-title { font-size: 10px !important; }
+  .deck.overview .slide .slide-h2 { font-size: 9px !important; }
+  .deck.overview .nav { display: none; }
+
+  /* Decorative elements */
+  .deco-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .deco-1 { width: 400px; height: 400px; background: var(--primary); top: -100px; right: -100px; }
+  .deco-2 { width: 300px; height: 300px; background: var(--primary-light); bottom: -80px; left: -80px; }
+  .deco-3 { width: 200px; height: 200px; background: var(--accent-purple); top: 50%; right: -60px; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- Slide 1: Title -->
+  <section class="slide slide--gradient active" data-notes="Opening slide. Set the tone: this is about a fundamental shift, not just new tools.">
+    <div class="deco-circle deco-1"></div>
+    <div class="deco-circle deco-2"></div>
+    <div class="slide-tag">Crescendo Lab Engineering</div>
+    <div class="slide-title" style="font-size: 52px;">
+      Agentic Workflow<br>
+      <span style="color: var(--primary-light);">10x</span> 產能加速計畫
+    </div>
+    <div class="slide-subtitle">
+      從「對話式 AI 協作」進化為「結構化代理工作流」<br>
+      讓每一行 Context 都成為競爭壁壘
+    </div>
+    <div style="margin-top: 40px; font-size: 14px; opacity: 0.5;">2025 Q2 · Internal Proposal</div>
+  </section>
+
+  <!-- Slide 2: Why -->
+  <section class="slide slide--dark" data-notes="Pain point: context loss between roles. AI stays shallow without shared context.">
+    <div class="deco-circle deco-3"></div>
+    <div class="slide-tag">01 · Why</div>
+    <div class="slide-h2">為什麼我們需要這場變革？</div>
+    <div class="two-col">
+      <div>
+        <div class="slide-h3" style="color: var(--accent-red);">現狀：Context 流失</div>
+        <div class="slide-body">
+          目前的 AI 使用停留在<span class="highlight">對話式片段協作</span>，Context 在 PM → PD → Eng 之間不斷流失。每次啟動 AI 都要重新建立上下文，效率無法突破。
+        </div>
+      </div>
+      <div>
+        <div class="slide-h3" style="color: var(--accent-green);">目標：Shared Context 協議</div>
+        <div class="slide-body">
+          透過建立<span class="highlight">共享上下文</span>協議，讓 AI 具備「資深工程師的腦袋」與「專案經理的邏輯」。
+        </div>
+        <div style="margin-top: 24px; padding: 16px 20px; background: rgba(80,144,255,0.1); border-radius: 12px; border-left: 3px solid var(--primary);">
+          <div style="font-size: 15px; font-weight: 600; color: var(--primary-light);">價值主張</div>
+          <div style="font-size: 15px; margin-top: 4px; opacity: 0.85;">不再只是幫忙寫代碼 → <strong>自動執行任務、對齊需求、驗證結果</strong></div>
+          <div style="font-size: 28px; font-weight: 700; color: var(--primary-light); margin-top: 8px;">目標：10 倍速產品交付</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: What is Agentic Workflow -->
+  <section class="slide slide--light" data-notes="Explain the evolution from code generation to agentic workflow driven by structured protocols.">
+    <div class="slide-tag" style="color: var(--primary-light);">02 · What</div>
+    <div class="slide-h2">什麼是 Agentic Workflow？</div>
+    <div class="slide-body" style="margin-bottom: 24px;">
+      開發模式已從單純的<strong>代碼生成</strong>，演進為由<span class="highlight">結構化協議驅動</span>的代理工作流。
+    </div>
+    <div class="flow">
+      <div class="flow-step" style="background: rgba(192,57,43,0.15); border-color: rgba(192,57,43,0.3); color: #E57373;">Code Gen<br><span style="font-size:12px; font-weight:400;">「幫我寫這段」</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background: rgba(232,152,48,0.15); border-color: rgba(232,152,48,0.3); color: var(--accent-orange);">Chat Copilot<br><span style="font-size:12px; font-weight:400;">「對話式協作」</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background: rgba(80,144,255,0.2); border-color: rgba(80,144,255,0.4); color: var(--primary-light);">Agentic Workflow<br><span style="font-size:12px; font-weight:400;">「自主規劃與執行」</span></div>
+    </div>
+    <div style="margin-top: 32px; font-size: 15px; opacity: 0.7; line-height: 1.7; max-width: 700px;">
+      關鍵轉變：AI 不再是「等待指令的助手」，而是能夠根據 Context 自主判斷、規劃步驟、執行任務並驗證結果的<strong>代理 (Agent)</strong>。
+    </div>
+  </section>
+
+  <!-- Slide 4: CLAUDE.md -->
+  <section class="slide slide--dark" data-notes="CLAUDE.md is the single source of truth for the AI agent. Explain its role and content.">
+    <div class="slide-tag">03 · 核心基建</div>
+    <div class="slide-h2">CLAUDE.md — 代碼庫的靈魂</div>
+    <div class="two-col">
+      <div>
+        <div class="slide-body">
+          專案根目錄的核心文件，確保 AI <strong>每次啟動</strong>都能精確進入狀況。
+        </div>
+        <ul class="bullets">
+          <li><strong>技術棧定義</strong> — Next.js 15, Supabase, TypeScript 等</li>
+          <li><strong>代碼風格規範</strong> — naming, 檔案結構, import 順序</li>
+          <li><strong>測試規範</strong> — 覆蓋率要求, test patterns</li>
+          <li><strong>業務邊界</strong> — 不可違反的 business rules</li>
+          <li><strong>MCP 連動設定</strong> — GitHub, DB, Asana 整合</li>
+        </ul>
+      </div>
+      <div>
+        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; border: 1px solid rgba(255,255,255,0.08);">
+          <div style="color: var(--gray-300); margin-bottom: 8px;"># CLAUDE.md</div>
+          <div style="color: var(--primary-light);">## Tech Stack</div>
+          <div>- Next.js 15 (App Router)</div>
+          <div>- Supabase (Auth + DB)</div>
+          <div>- Tailwind CSS v4</div>
+          <div style="margin-top: 8px; color: var(--primary-light);">## Code Style</div>
+          <div>- camelCase for variables</div>
+          <div>- PascalCase for components</div>
+          <div style="margin-top: 8px; color: var(--primary-light);">## Testing</div>
+          <div>- Vitest for unit tests</div>
+          <div>- Coverage &gt; 80%</div>
+          <div style="margin-top: 8px; color: var(--primary-light);">## MCP Integrations</div>
+          <div>- GitHub, Supabase, Asana</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: Triple-A Protocol -->
+  <section class="slide slide--surface" data-notes="The Triple-A protocol: Align, Author, Audit. Plus MCP for real-time integrations.">
+    <div class="slide-tag" style="color: var(--primary-light);">04 · 協作協議</div>
+    <div class="slide-h2">Triple-A 協作協議 + MCP</div>
+    <div class="cards cards--3">
+      <div class="card" style="border-top: 3px solid var(--primary);">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">Align 對齊</div>
+        <div class="card-desc">自動檢查需求是否與現有業務邏輯衝突，確保 Agent 理解產品邊界。在動手前先驗證方向。</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--accent-orange);">
+        <div class="card-icon">✍️</div>
+        <div class="card-title">Author 創作</div>
+        <div class="card-desc">參考設計規範自動生成組件，附帶測試。AI 不是在猜你要什麼，而是從 Context 中精確推導。</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--accent-green);">
+        <div class="card-icon">🔍</div>
+        <div class="card-title">Audit 審核</div>
+        <div class="card-desc">執行安全與效能審查：N+1 query 檢查、敏感資訊掃描、效能瓶頸偵測。自動化品質把關。</div>
+      </div>
+    </div>
+    <div style="margin-top: 24px; padding: 16px 24px; background: rgba(107,47,191,0.12); border-radius: 12px; border: 1px solid rgba(107,47,191,0.25); display: flex; align-items: center; gap: 16px;">
+      <div style="font-size: 28px;">🔗</div>
+      <div>
+        <div style="font-weight: 600; color: #B388FF; font-size: 16px;">MCP (Model Context Protocol)</div>
+        <div style="font-size: 14px; opacity: 0.75; margin-top: 2px;">讓 AI 實時連動 GitHub、資料庫與專案管理工具 — 即時讀取數據、自動化 Push 代碼、同步任務狀態</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6: Who - Trio Agentic -->
+  <section class="slide slide--dark" data-notes="The trio architecture: PM, PD, Eng each own different context files and lead their AI agents.">
+    <div class="slide-tag">05 · Who</div>
+    <div class="slide-h2">Trio Agentic 協作架構</div>
+    <div class="slide-body" style="margin-bottom: 24px; opacity: 0.7;">「Agent Team」模式 — 各職能 Owner 帶領 AI 代理執行</div>
+    <div class="cards cards--3">
+      <div class="card" style="border-left: 3px solid var(--primary-light);">
+        <div style="font-size: 14px; font-weight: 600; color: var(--primary-light); margin-bottom: 12px;">PM</div>
+        <div class="card-title">Context Architect</div>
+        <div class="card-desc" style="margin-bottom: 12px;">維護 <code style="font-family:'JetBrains Mono',monospace; background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px; font-size:12px;">business-logic.md</code></div>
+        <div class="card-desc">確保 AI 理解產品邊界與規則，定義什麼能做、什麼不能做。</div>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--accent-orange);">
+        <div style="font-size: 14px; font-weight: 600; color: var(--accent-orange); margin-bottom: 12px;">PD</div>
+        <div class="card-title">Vibe Designer</div>
+        <div class="card-desc" style="margin-bottom: 12px;">維護 <code style="font-family:'JetBrains Mono',monospace; background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px; font-size:12px;">design-tokens.json</code></div>
+        <div class="card-desc">透過 Vibe Coding 指導 AI 產出符合規範的 UI，不再需要逐 pixel 標注。</div>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--accent-green);">
+        <div style="font-size: 14px; font-weight: 600; color: var(--accent-green); margin-bottom: 12px;">Eng</div>
+        <div class="card-title">Agentic Lead</div>
+        <div class="card-desc" style="margin-bottom: 12px;">維護 <code style="font-family:'JetBrains Mono',monospace; background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px; font-size:12px;">CLAUDE.md</code> + Checklist</div>
+        <div class="card-desc">利用 Claude Code 進行代碼自動化與審查，定義技術棧規範。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 7: How -->
+  <section class="slide slide--light" data-notes="Implementation path with three phases and their key tools.">
+    <div class="slide-tag" style="color: var(--primary-light);">06 · How</div>
+    <div class="slide-h2">實作路徑與工具</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%;">階段</th>
+            <th style="width:28%;">重點工具</th>
+            <th>執行動作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>環境建置</strong></td>
+            <td><code style="font-family:'JetBrains Mono',monospace; font-size:14px; background:rgba(80,144,255,0.08); padding:2px 8px; border-radius:4px; color:var(--primary);">CLAUDE.md</code></td>
+            <td>寫入技術棧 (Next.js 15, Supabase) 與開發規範，建立 Single Source of Truth</td>
+          </tr>
+          <tr>
+            <td><strong>協作自動化</strong></td>
+            <td><code style="font-family:'JetBrains Mono',monospace; font-size:14px; background:rgba(80,144,255,0.08); padding:2px 8px; border-radius:4px; color:var(--primary);">Claude Project</code></td>
+            <td>上傳設計 tokens 與業務文件，建立 PM / PD / Eng 的 AI 中轉站</td>
+          </tr>
+          <tr>
+            <td><strong>極速開發</strong></td>
+            <td><code style="font-family:'JetBrains Mono',monospace; font-size:14px; background:rgba(80,144,255,0.08); padding:2px 8px; border-radius:4px; color:var(--primary);">Claude Code (CLI)</code></td>
+            <td>工程師透過 <code style="font-family:'JetBrains Mono',monospace; font-size:13px;">claude "幫我修復 XX"</code> 進行 Agentic 開發</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Slide 8: Claude Skills -->
+  <section class="slide slide--gradient" data-notes="Showcase the 6 custom skills built for CrescLab's agentic workflow.">
+    <div class="slide-tag">07 · Skills</div>
+    <div class="slide-h2">Claude Skills 工具箱</div>
+    <div class="slide-body" style="margin-bottom: 8px; opacity: 0.7; font-size: 15px;">已建立的 <code style="font-family:'JetBrains Mono',monospace; color:var(--primary-light);">cresclab-agentic-flow</code> 專屬 Skills — 可直接用 slash command 調用</div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="cmd">/make-slides</div>
+        <div class="label">HTML 簡報生成</div>
+        <div class="desc">從主題或大綱生成品牌一致的 HTML 簡報，取代 Gamma / PPT</div>
+      </div>
+      <div class="skill-card">
+        <div class="cmd">/social-visual</div>
+        <div class="label">社群圖文生成</div>
+        <div class="desc">HTML/SVG 渲染確保文字 100% 精確，支援 IG / Threads / LinkedIn</div>
+      </div>
+      <div class="skill-card">
+        <div class="cmd">/kb-health</div>
+        <div class="label">知識庫健康審計</div>
+        <div class="desc">四維度評分：覆蓋率、新鮮度、結構品質、連結完整性</div>
+      </div>
+      <div class="skill-card">
+        <div class="cmd">/kb-improve</div>
+        <div class="label">知識庫自動改善</div>
+        <div class="desc">Detect → Improve → Evaluate → Keep/Discard 自動進化迴圈</div>
+      </div>
+      <div class="skill-card">
+        <div class="cmd">/scaffold-api-skill</div>
+        <div class="label">API 轉 Skill</div>
+        <div class="desc">任何有 API 的服務都能變成 Claude Code Skill，一鍵組裝工作流</div>
+      </div>
+      <div class="skill-card">
+        <div class="cmd">brand-asset-kit</div>
+        <div class="label">品牌素材 Kit</div>
+        <div class="desc">萃取品牌色盤、字體、logo 為 JSON，所有創作 Skill 自動套用</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 9: Timeline -->
+  <section class="slide slide--dark" data-notes="Three phases: foundation, pilot, scale. Each with clear deliverables.">
+    <div class="slide-tag">08 · When</div>
+    <div class="slide-h2">三階段執行時間表</div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-phase">Phase 1</div>
+        <div class="timeline-title" style="color: var(--primary-light);">基礎建設與 Vibe 磨合</div>
+        <div class="timeline-date">Now → 4/28</div>
+        <div class="timeline-desc">
+          • 團隊建立 Shared Context<br>
+          • 對焦小菜試點執行方式<br>
+          • PD 完成第一次 AI 設計實驗
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-phase">Phase 2</div>
+        <div class="timeline-title" style="color: var(--accent-orange);">V-pod 試點戰</div>
+        <div class="timeline-date">4/28 → 5/11</div>
+        <div class="timeline-desc">
+          • 打通「指派邏輯 + 發送訊息 & 貼標」專案<br>
+          • 完成推上線<br>
+          • 驗證 Agentic Workflow 效能
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-phase">Phase 3</div>
+        <div class="timeline-title" style="color: var(--accent-green);">實戰與規模化</div>
+        <div class="timeline-date">5/12 → 5/25</div>
+        <div class="timeline-desc">
+          • Retro 釐清卡點<br>
+          • 梳理合適工作流<br>
+          • 推廣規模化至全團隊
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 10: Quote -->
+  <section class="slide slide--primary" data-notes="Key quote to drive home the message about context being the competitive advantage.">
+    <div class="deco-circle deco-1" style="opacity:0.1;"></div>
+    <div class="quote-mark">"</div>
+    <div class="quote-text">
+      未來的競爭不在於<br>程式碼行數，<br>而在於 <strong>Context 的精確度。</strong>
+    </div>
+    <div style="font-size: 16px; opacity: 0.7; font-weight: 500;">— Agentic Workflow 核心理念</div>
+  </section>
+
+  <!-- Slide 11: Closing -->
+  <section class="slide slide--gradient" data-notes="Closing slide with immediate action items.">
+    <div class="deco-circle deco-2"></div>
+    <div class="slide-tag">Next Steps</div>
+    <div class="slide-h2">立即行動</div>
+    <div class="cards cards--2" style="max-width: 800px;">
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-title">本週啟動</div>
+        <div class="card-desc" style="font-size: 15px; line-height: 1.8;">
+          1. 建立專案 CLAUDE.md<br>
+          2. PM 撰寫 business-logic.md<br>
+          3. PD 產出 design-tokens.json<br>
+          4. Eng 設定 Claude Code + MCP
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">成功指標</div>
+        <div class="card-desc" style="font-size: 15px; line-height: 1.8;">
+          • V-pod 試點專案上線時間 ↓ 50%<br>
+          • Context 重建次數 → 趨近零<br>
+          • 團隊 AI 使用率 100%<br>
+          • Skills 共享知識庫持續成長
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 48px; text-align: center; opacity: 0.5; font-size: 14px;">
+      Crescendo Lab · Agentic Workflow 10x · 2025 Q2
+    </div>
+  </section>
+
+</div>
+
+<!-- Navigation counter -->
+<div class="nav">
+  <div class="nav-counter"><span id="current">1</span> / <span id="total">11</span></div>
+</div>
+
+<script>
+(function() {
+  const deck = document.getElementById('deck');
+  const slides = document.querySelectorAll('.slide');
+  const currentEl = document.getElementById('current');
+  const totalEl = document.getElementById('total');
+  let idx = 0;
+  let overview = false;
+
+  totalEl.textContent = slides.length;
+
+  function go(n) {
+    if (overview) return;
+    slides[idx].classList.remove('active');
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides[idx].classList.add('active');
+    currentEl.textContent = idx + 1;
+  }
+
+  function toggleOverview() {
+    overview = !overview;
+    deck.classList.toggle('overview', overview);
+    if (!overview) {
+      slides.forEach(s => s.classList.remove('active'));
+      slides[idx].classList.add('active');
+    }
+  }
+
+  // Ensure page has focus for keyboard events
+  document.body.setAttribute('tabindex', '0');
+  document.body.focus();
+  window.addEventListener('focus', () => document.body.focus());
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); toggleOverview(); return; }
+    if (overview) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+  });
+
+  // Click to advance (click right half = next, left half = prev)
+  deck.addEventListener('click', e => {
+    if (overview) {
+      const slide = e.target.closest('.slide');
+      if (slide) {
+        idx = Array.from(slides).indexOf(slide);
+        toggleOverview();
+      }
+      return;
+    }
+    // Ignore clicks on interactive elements
+    if (e.target.closest('a, button, code')) return;
+    const x = e.clientX / window.innerWidth;
+    if (x > 0.3) go(idx + 1);
+    else go(idx - 1);
+  });
+
+  // Touch support
+  let touchX = 0;
+  deck.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  deck.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
+  });
+})();
+</script>
+
+</body>
+</html>

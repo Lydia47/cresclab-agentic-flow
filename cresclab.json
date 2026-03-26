@@ -1,0 +1,40 @@
+{
+  "brand_name": "Crescendo Lab 漸強實驗室",
+  "colors": {
+    "primary": "#5090FF",
+    "primary_light": "#7AB3FF",
+    "primary_lighter": "#B8D4FF",
+    "secondary": "#2A3544",
+    "accent_red": "#C0392B",
+    "accent_orange": "#E89830",
+    "accent_green": "#0E8A3E",
+    "accent_purple": "#6B2FBF",
+    "background": "#FFFFFF",
+    "surface": "#F2F4F7",
+    "text": "#2A3544",
+    "text_secondary": "#616D7E",
+    "gray_100": "#D8DCE2",
+    "gray_200": "#C4C9D0",
+    "gray_300": "#AFB5BE",
+    "gray_400": "#9AA1AB",
+    "gray_500": "#616D7E"
+  },
+  "typography": {
+    "heading": { "family": "Inter, 'Noto Sans TC', sans-serif", "weights": [500, 600] },
+    "body": { "family": "Inter, 'Noto Sans TC', sans-serif", "weights": [400, 500] },
+    "mono": { "family": "'JetBrains Mono', monospace", "weights": [400] },
+    "scale": {
+      "value": "36px",
+      "h1": "24px",
+      "h2": "18px",
+      "h3": "16px",
+      "body": "14px",
+      "note": "12px"
+    }
+  },
+  "logos": {},
+  "voice": {
+    "tone": ["professional", "tech-forward", "approachable"],
+    "language": "Traditional Chinese + English technical terms"
+  }
+}
